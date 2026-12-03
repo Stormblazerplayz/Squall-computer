@@ -1,0 +1,242 @@
+/* Squall Uno: the always-on agent screen. Its orb is the living purple dot from Orbit (Storm kept it on 2 Nov, and on 3 Nov: "The Uno animations are boring").
+   Everything lives under #uno so nothing here can change the rest of Squall. */
+#btn-uno { color: #b58bff; }
+#btn-uno:hover { color: #fff; background: rgba(155, 92, 255, 0.22); }
+#btn-uno .pip { position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: #f5b14a; box-shadow: 0 0 0 2px var(--bg, #06080d); display: none; }
+#btn-uno.needs .pip { display: block; }
+
+#uno {
+  --uno: #9b5cff; --uno-2: #b58bff; --uno-dim: rgba(155, 92, 255, 0.16); --uno-line: rgba(155, 92, 255, 0.32);
+  position: fixed; inset: 0; z-index: 8000; display: none; flex-direction: column; color: var(--text, #e8eef4);
+  font-family: var(--font, "Segoe UI", system-ui, sans-serif); font-size: 14px;
+  background: radial-gradient(110% 80% at 50% -10%, #1a1034 0%, #0c0818 42%, #06080d 100%);
+}
+#uno.open { display: flex; }
+#uno * { box-sizing: border-box; }
+#uno button { font: inherit; color: inherit; cursor: pointer; }
+#uno button:focus-visible, #uno input:focus-visible, #uno textarea:focus-visible, #uno select:focus-visible { outline: 2px solid var(--uno-2); outline-offset: 1px; }
+
+/* ---- header ---- */
+#uno .u-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.075)); flex: none; }
+#uno .u-back { background: none; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 9px; padding: 5px 11px; color: var(--text-2, #c3cdd7); }
+#uno .u-back:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+#uno .u-head canvas { width: 56px; height: 56px; flex: none; }
+/* Storm, 3 Nov 2026: "Make the lil animated dot in the top middle", then "The dot is not in the center. It is offset cause of the sidebar":
+   the header orb sits in the exact middle of the whole top, not of the chat column. His island floats at that very spot (a pill about 36 px tall
+   at the top of the screen), so the header is taller and the dot sits just under the pill instead of behind it; a narrow window puts it back in the row */
+#uno .u-head { position: relative; }
+/* the living dot's canvas is 1.75 times the dot's width (room for the halo, the sparks and the rings): 77 px holds a 44 px dot, so the dot is where it was */
+/* Storm, 4 Nov 2026 night: "The Squall Uno dot needs to be 2.5x bigger": the dot is 110 px (was 44), its canvas 193 px; its top edge stays just under his island pill
+   (38 px down), so its middle is 93 px down and the header is 156 px tall (was 82); the narrow-window dot is 80 px (was 32) */
+#uno .u-head #uno-orb-h { position: absolute; left: 50%; top: 93px; width: 193px; height: 193px; margin: -96.5px 0 0 -96.5px; pointer-events: none; }
+/* Storm, 4 Nov 2026 23:17, with a screenshot of that 156 px header: "Remove the giant top border where the orb is": the header is compact again (82 px)
+   with no line under it, and the big dot floats over the top of the chat (above it, the header stacks over the chat); the chat starts with room under the dot */
+#uno .u-head { border-bottom: none; z-index: 3; }
+@media (min-width: 641px) { #uno .u-head { min-height: 82px; box-sizing: border-box; } #uno .u-stream { padding-top: 74px; } }
+@media (max-width: 640px) { #uno .u-head #uno-orb-h { position: static; left: auto; top: auto; width: 140px; height: 140px; margin: -20px -15px; pointer-events: auto; } }
+/* the purple wash over the top of the screen, behind everything (z-index -1 inside #uno's own stacking context): the busier the agent, the stronger (uno.js sets its opacity) */
+#uno .u-wash { position: absolute; left: 0; right: 0; top: 0; height: 360px; pointer-events: none; z-index: -1; opacity: 0; background: radial-gradient(ellipse 62% 100% at 50% 0%, rgba(155, 92, 255, 0.345) 0%, rgba(155, 92, 255, 0.14) 50%, rgba(155, 92, 255, 0) 100%); }
+#uno .u-title { font-family: var(--display, inherit); font-size: 17px; font-weight: 600; letter-spacing: 0.2px; }
+#uno .u-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--text-2, #c3cdd7); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line, rgba(255, 255, 255, 0.075)); }
+#uno .u-chip i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex: none; }
+#uno .u-chip.working i { background: var(--uno-2); }
+#uno .u-chip.needs i, #uno .u-chip.budget i { background: #f5b14a; }
+#uno .u-chip.error i, #uno .u-chip.offline i { background: #f87171; }
+#uno .u-chip.setup i, #uno .u-chip.connecting i { background: #8592a0; }
+#uno .u-spacer { flex: 1; }
+#uno .u-cost { font-size: 12px; color: var(--muted, #8592a0); }
+#uno .u-ibtn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: none; display: grid; place-items: center; color: var(--text-2, #c3cdd7); }
+#uno .u-ibtn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+/* ---- layout ---- */
+#uno .u-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+#uno .u-center { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#uno .u-stream { flex: 1; overflow-y: auto; padding: 18px 20px 8px; scroll-behavior: smooth; }
+#uno .u-stream > .u-wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+#uno .u-side { border-left: 1px solid var(--line, rgba(255, 255, 255, 0.075)); overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; background: rgba(8, 5, 18, 0.5); min-height: 0; }
+@media (max-width: 1040px) { #uno .u-main { grid-template-columns: minmax(0, 1fr); } #uno .u-side { display: none; } #uno.side .u-side { display: flex; position: absolute; right: 0; top: 82px; bottom: 0; width: 340px; z-index: 5; background: #0b0716; } }
+@media (max-width: 640px) { #uno.side .u-side { top: 58px; } }
+
+/* ---- hero (nothing said yet) ---- */
+#uno .u-hero { margin: 7vh auto 0; text-align: center; max-width: 520px; }
+#uno .u-hero canvas { width: 210px; height: 210px; display: block; margin: -26px auto -30px; }   /* a 120 px dot with room round it for the halo, sparks and rings */
+#uno .u-hero h2 { font-family: var(--display, inherit); font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+#uno .u-hero p { color: var(--muted, #8592a0); margin: 0 0 16px; line-height: 1.5; }
+#uno .u-ex { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#uno .u-ex button { background: var(--uno-dim); border: 1px solid var(--uno-line); border-radius: 999px; padding: 6px 13px; color: #dccbff; }
+#uno .u-ex button:hover { background: rgba(155, 92, 255, 0.3); color: #fff; }
+
+/* ---- messages ---- */
+#uno .u-msg { display: flex; }
+#uno .u-msg.me { justify-content: flex-end; }
+#uno .u-bub { max-width: 82%; padding: 9px 14px; border-radius: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+#uno .u-msg.me .u-bub { background: linear-gradient(135deg, rgba(155, 92, 255, 0.38), rgba(120, 80, 220, 0.3)); border: 1px solid var(--uno-line); border-bottom-right-radius: 5px; white-space: pre-wrap; }
+#uno .u-msg.ai .u-bub { background: var(--panel-2, rgba(255, 255, 255, 0.06)); border: 1px solid var(--line, rgba(255, 255, 255, 0.075)); border-bottom-left-radius: 5px; }
+#uno .u-msg.ai .u-bub > :first-child { margin-top: 0; } #uno .u-msg.ai .u-bub > :last-child { margin-bottom: 0; }
+#uno .u-msg .u-via { font-size: 11px; color: var(--muted, #8592a0); align-self: flex-end; margin: 0 8px 4px; }
+
+#uno .u-act { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--muted, #8592a0); padding: 1px 4px 1px 6px; }
+#uno .u-act .u-dot { width: 7px; height: 7px; border-radius: 50%; background: #8592a0; flex: none; align-self: center; }
+#uno .u-act.st-run .u-dot { background: var(--uno-2); animation: unoPulse 1.1s ease-in-out infinite; }
+#uno .u-act.st-ok .u-dot { background: #4ade80; }
+#uno .u-act.st-err .u-dot { background: #f87171; }
+#uno .u-act.st-wait .u-dot { background: #f5b14a; }
+#uno .u-act .u-act-d { color: var(--faint, #505c69); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#uno .u-act.sb .u-act-t { font-family: var(--mono, monospace); font-size: 12px; }
+@keyframes unoPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes unoSpin { to { transform: rotate(360deg); } }
+
+/* ---- the steps Lightning takes (tool lines) are folded: ONE row per run of steps between two messages, opened only by a click (Storm, 4 Nov 2026: "This should be collapsed
+   by default cause this is annoying"). The row says what happened in a few words; the newest step has a spinner while it runs; a failed step shows a red mark and "1 failed". ---- */
+#uno .u-grp { display: flex; flex-direction: column; align-items: flex-start; }
+#uno .u-grp-h { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; background: none; border: 0; border-radius: 8px; padding: 2px 8px 2px 4px; font-size: 12.5px; color: var(--muted, #8592a0); text-align: left; }
+#uno .u-grp-h:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-2, #c3cdd7); }
+#uno .u-chev { flex: none; width: 12px; text-align: center; font-size: 15px; line-height: 1; transition: transform 0.14s ease; }
+#uno .u-grp.open .u-chev { transform: rotate(90deg); }
+#uno .u-grp-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uno .u-grp-h.st-run .u-grp-s { color: var(--text-2, #c3cdd7); }
+#uno .u-spin { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(181, 139, 255, 0.3); border-top-color: var(--uno-2); animation: unoSpin 0.8s linear infinite; }
+#uno .u-grp-x { flex: none; display: inline-flex; align-items: center; gap: 5px; color: #fbb3b3; }
+#uno .u-grp-x i { width: 7px; height: 7px; border-radius: 50%; background: #f87171; }
+#uno .u-grp-list { display: none; flex-direction: column; gap: 1px; margin: 2px 0 6px 10px; padding-left: 12px; border-left: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); max-width: 100%; }
+#uno .u-grp.open .u-grp-list { display: flex; }
+#uno .u-grp-list .u-act { padding-left: 2px; align-items: center; min-width: 0; }
+#uno .u-grp-list .u-act .u-act-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#uno .u-note { align-self: center; max-width: 82%; text-align: center; font-size: 12.5px; padding: 5px 12px; border-radius: 10px; color: var(--text-2, #c3cdd7); background: rgba(255, 255, 255, 0.05); }
+#uno .u-note.lvl-warn { background: rgba(245, 177, 74, 0.12); color: #f7d199; }
+#uno .u-note.lvl-error { background: rgba(248, 113, 113, 0.13); color: #fbb3b3; }
+#uno .u-note.lvl-needs { background: rgba(245, 177, 74, 0.16); color: #ffe0ad; border: 1px solid rgba(245, 177, 74, 0.4); }
+#uno .u-note b { font-weight: 600; margin-right: 4px; }
+
+/* ---- question cards ---- */
+#uno .u-card { border: 1px solid var(--uno-line); background: linear-gradient(180deg, rgba(155, 92, 255, 0.13), rgba(155, 92, 255, 0.05)); border-radius: 14px; padding: 12px 14px; max-width: 560px; align-self: flex-start; margin-left: 4px; }
+#uno .u-card.st-done, #uno .u-card.st-expired { background: var(--panel, rgba(255, 255, 255, 0.035)); border-color: var(--line, rgba(255, 255, 255, 0.075)); }
+#uno .u-card h5 { margin: 0 0 4px; font-size: 14px; font-weight: 600; font-family: var(--display, inherit); }
+#uno .u-card p { margin: 0 0 8px; color: var(--text-2, #c3cdd7); white-space: pre-wrap; line-height: 1.45; overflow-wrap: anywhere; }
+#uno .u-card img.u-thumb { display: block; width: 100%; border-radius: 9px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); margin: 2px 0 10px; }
+#uno .u-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+#uno .u-opts button { border-radius: 9px; padding: 6px 13px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); background: rgba(255, 255, 255, 0.06); }
+#uno .u-opts button:hover { background: rgba(255, 255, 255, 0.13); }
+#uno .u-opts button.first { background: var(--uno); border-color: var(--uno); color: #fff; font-weight: 600; }
+#uno .u-opts button.first:hover { background: #ac75ff; }
+#uno .u-opts button.deny { color: #fbb3b3; }
+#uno .u-card .u-res { font-size: 12.5px; color: var(--muted, #8592a0); }
+
+/* ---- composer ---- */
+#uno .u-comp { flex: none; padding: 8px 20px 16px; }
+#uno .u-comp .u-row { max-width: 780px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; background: var(--panel-2, rgba(255, 255, 255, 0.06)); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 16px; padding: 6px 6px 6px 14px; }
+#uno .u-comp .u-row:focus-within { border-color: var(--uno-line); box-shadow: 0 0 0 3px rgba(155, 92, 255, 0.14); }
+#uno .u-comp textarea { flex: 1; resize: none; background: none; border: 0; outline: 0; color: inherit; font: inherit; line-height: 1.45; max-height: 140px; padding: 7px 0; }
+#uno .u-comp .u-send { background: var(--uno); border: 0; border-radius: 11px; width: 38px; height: 36px; display: grid; place-items: center; color: #fff; }
+#uno .u-comp .u-send:disabled { background: rgba(255, 255, 255, 0.1); color: var(--faint, #505c69); cursor: default; }
+#uno .u-comp .u-stop { background: rgba(248, 113, 113, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #fbb3b3; border-radius: 11px; height: 36px; padding: 0 12px; display: none; }
+#uno.working .u-comp .u-stop { display: block; }
+#uno .u-hint { max-width: 780px; margin: 5px auto 0; font-size: 11.5px; color: var(--faint, #505c69); padding-left: 4px; }
+
+/* ---- side panel ---- */
+#uno .u-sec h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted, #8592a0); display: flex; align-items: center; gap: 8px; }
+#uno .u-count { background: #f5b14a; color: #241800; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 700; display: none; }
+#uno .u-count.on { display: inline-block; }
+#uno .u-empty { color: var(--faint, #505c69); font-size: 13px; padding: 4px 2px; }
+#uno .u-feed { display: flex; flex-direction: column; gap: 8px; }
+#uno .u-feed .u-card { margin: 0; max-width: none; padding: 10px 12px; }
+#uno .u-feed .u-card p { font-size: 13px; }
+#uno .u-feed .u-fi { border: 1px solid rgba(245, 177, 74, 0.4); background: rgba(245, 177, 74, 0.1); border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }
+#uno .u-feed .u-fi button { margin-top: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 8px; padding: 3px 10px; font-size: 12px; }
+#uno .u-feed .u-fi b { display: block; font-weight: 600; margin-bottom: 2px; }
+
+#uno .u-screen { position: relative; aspect-ratio: 16 / 10; border-radius: 11px; overflow: hidden; background: #05030c; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); }
+#uno .u-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
+#uno .u-screen.has img { display: block; }
+#uno .u-screen .u-none { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 12px; color: var(--faint, #505c69); font-size: 12.5px; line-height: 1.45; }
+#uno .u-screen.has .u-none { display: none; }
+#uno .u-screen .u-live { position: absolute; left: 8px; bottom: 8px; background: rgba(8, 5, 18, 0.82); border-radius: 7px; padding: 2px 8px; font-size: 11.5px; color: #dccbff; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
+#uno .u-screen.has .u-live { display: block; }
+#uno .u-clog { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted, #8592a0); display: flex; flex-direction: column; gap: 2px; max-height: 110px; overflow: hidden; }
+#uno .u-clog li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#uno .u-clog li:first-child { color: var(--text-2, #c3cdd7); }
+#uno .u-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+#uno .u-toggle small { display: block; color: var(--faint, #505c69); font-size: 11.5px; margin-top: 1px; line-height: 1.35; }
+#uno .u-sw { position: relative; width: 38px; height: 22px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.16); flex: none; padding: 0; }
+#uno .u-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.14s; }
+#uno .u-sw.on { background: var(--uno); } #uno .u-sw.on::after { transform: translateX(16px); }
+#uno .u-seg { display: inline-flex; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 9px; overflow: hidden; flex: none; }
+#uno .u-seg button { background: none; border: 0; padding: 4px 9px; font-size: 12px; color: var(--text-2, #c3cdd7); }
+#uno .u-seg button + button { border-left: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); }
+#uno .u-seg button.on { background: var(--uno); color: #fff; }
+#uno .u-seg.warn button.on { background: #c0392b; }
+#uno .u-bigstop { width: 100%; margin-top: 8px; padding: 8px 0; border-radius: 10px; border: 1px solid rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.14); color: #fbb3b3; font-weight: 600; }
+#uno .u-bigstop:hover { background: rgba(248, 113, 113, 0.26); }
+
+/* ---- setup and settings ---- */
+#uno .u-setup { max-width: 600px; margin: 5vh auto 0; padding: 0 20px 30px; }
+#uno .u-setup h2 { font-family: var(--display, inherit); font-size: 22px; margin: 6px 0 4px; font-weight: 600; }
+#uno .u-setup > p { color: var(--muted, #8592a0); line-height: 1.5; margin: 0 0 16px; }
+#uno .u-step { border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); background: var(--panel, rgba(255, 255, 255, 0.035)); border-radius: 14px; padding: 13px 15px; margin-bottom: 12px; }
+#uno .u-step h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+#uno .u-step h3 span { width: 22px; height: 22px; border-radius: 50%; background: var(--uno-dim); border: 1px solid var(--uno-line); display: grid; place-items: center; font-size: 12px; color: #dccbff; }
+#uno .u-step.ok h3 span { background: #1f6f43; border-color: #2fa86a; color: #fff; }
+#uno .u-step p { margin: 0 0 8px; color: var(--text-2, #c3cdd7); line-height: 1.45; font-size: 13px; }
+#uno .u-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+#uno .u-field label { font-size: 12px; color: var(--muted, #8592a0); }
+#uno .u-field input, #uno .u-field select { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 9px; padding: 8px 10px; color: inherit; font: inherit; width: 100%; }
+#uno .u-btn { background: var(--uno); border: 0; border-radius: 10px; padding: 8px 15px; color: #fff; font-weight: 600; }
+#uno .u-btn:hover { background: #ac75ff; }
+#uno .u-btn.ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); font-weight: 400; }
+#uno .u-btn.ghost:hover { background: rgba(255, 255, 255, 0.15); }
+#uno .u-btn:disabled { opacity: 0.5; cursor: default; }
+#uno .u-line { font-size: 12.5px; margin-top: 6px; color: var(--muted, #8592a0); min-height: 17px; }
+#uno .u-line.good { color: #86efac; } #uno .u-line.bad { color: #fbb3b3; }
+#uno .u-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* the settings: a floating dialog in the middle of the window (Storm, 4 Nov 2026, 16:19: "I don't like the Uno settings being on the right. Make it floating in the middle").
+   560 px wide (a narrow window: the whole width with a 16 px margin), up to 86% as high as the window with its own scroll, the same dim backdrop; it fades in with a slight
+   scale (the feel of the whisper bubble) instead of sliding in from the right. Hidden by visibility, so it keeps its place and fades out too, and nothing in it can be focused. */
+#uno .u-sheet-bg { position: absolute; inset: 0; background: rgba(3, 1, 10, 0.6); z-index: 20; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }
+#uno.sheet .u-sheet-bg { opacity: 1; visibility: visible; transition: opacity 0.18s ease, visibility 0s; }
+#uno .u-sheet { position: absolute; left: 50%; top: 50%; width: min(560px, calc(100% - 32px)); max-height: 86%; overflow-y: auto; z-index: 21; background: #0d0819; border: 1px solid var(--uno-line); border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 6px 22px rgba(0, 0, 0, 0.45); padding: 0 20px 22px; outline: 0;
+  opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(0.965); transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.2s; }
+#uno.sheet .u-sheet { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+#uno .u-sheet h3 { font-family: var(--display, inherit); margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }   /* (as it always was: the step titles inside share this rule) */
+#uno .u-sheet h3.u-sheet-title { position: sticky; top: 0; z-index: 2; background: #0d0819; margin: 0 -20px 12px; padding: 16px 20px 10px; border-radius: 18px 18px 0 0; }   /* the dialog's own title row stays in view while the settings scroll */
+@media (prefers-reduced-motion: reduce) { #uno .u-sheet, #uno.sheet .u-sheet { transform: translate(-50%, -50%); transition: opacity 0.1s; } #uno .u-sheet-bg, #uno.sheet .u-sheet-bg { transition: opacity 0.1s; } }
+#uno .u-allow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.075)); }
+#uno .u-allow button { background: none; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 8px; padding: 2px 9px; font-size: 12px; }
+#uno .u-warn { border: 1px solid rgba(245, 177, 74, 0.45); background: rgba(245, 177, 74, 0.1); color: #ffe0ad; border-radius: 10px; padding: 8px 11px; font-size: 12.5px; line-height: 1.45; margin: 6px 0 4px; }
+
+/* ---- pictures (Storm, 4 Nov 2026: "Also I can't send screenshots in Uno yet.") ---- */
+#uno .u-attach { background: none; border: 0; width: 34px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--text-2, #c3cdd7); flex: none; padding: 0; }
+#uno .u-attach:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+#uno .u-pics { display: none; max-width: 780px; margin: 0 auto 8px; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+#uno .u-pics.on { display: flex; }
+#uno .u-pic { position: relative; width: 76px; height: 76px; border-radius: 11px; overflow: hidden; border: 1px solid var(--uno-line); background: #05030c; }
+#uno .u-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#uno .u-pic button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(8, 5, 18, 0.84); color: #fff; display: grid; place-items: center; font-size: 15px; line-height: 1; padding: 0; }
+#uno .u-pic button:hover { background: #c0392b; }
+#uno.drop .u-center { outline: 2px dashed var(--uno-2); outline-offset: -8px; background: rgba(155, 92, 255, 0.06); }
+#uno .u-hint.warn { color: #f7d199; }
+#uno .u-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+#uno .u-imgs img { max-width: 168px; max-height: 126px; border-radius: 9px; border: 1px solid var(--uno-line); display: block; object-fit: cover; }
+#uno .u-imgx { font-size: 12px; padding: 3px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: var(--text-2, #c3cdd7); }
+#uno .u-msg.me .u-bub.pics-only { padding: 7px; }
+#uno .u-msg.me .u-bub.pics-only .u-imgs { margin-bottom: 0; }
+
+/* ---- wake-ups (Storm, 4 Nov 2026: "Make Uno wake and say something everytime I either focus the app, start typing, or a scheduled time.") ---- */
+/* the whisper bubble under the header dot (6 s, never saved in the chat) and, when this screen is closed, beside the Uno button */
+#uno .u-whisper { position: absolute; left: 50%; top: 160px; transform: translate(-50%, -6px); max-width: min(420px, 86vw); padding: 7px 15px; border-radius: 14px; background: rgba(28, 16, 58, 0.93); border: 1px solid rgba(155, 92, 255, 0.5);
+  color: #efe6ff; font-size: 13px; line-height: 1.35; text-align: center; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 6; }
+#uno .u-whisper.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 640px) { #uno .u-whisper { top: 120px; } }   /* under the 80 px narrow-window dot */
+.u-whisper-out { position: fixed; z-index: 7900; left: 8px; top: 60px; max-width: 300px; padding: 7px 14px; border-radius: 14px; background: rgba(28, 16, 58, 0.95); border: 1px solid rgba(155, 92, 255, 0.55);
+  color: #efe6ff; font-size: 13px; line-height: 1.35; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transform: translateY(-6px); transition: opacity 0.25s, transform 0.25s; }
+.u-whisper-out.on { opacity: 1; transform: translateY(0); }
+#btn-uno.wake .pip { display: block; background: #b58bff; animation: unoPip 0.9s ease-in-out 3; }
+@keyframes unoPip { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.8); opacity: 1; } }
+#uno .u-check { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; color: var(--text-2, #c3cdd7); line-height: 1.4; margin: 9px 0; cursor: pointer; }
+#uno .u-check input { margin-top: 2px; accent-color: var(--uno); flex: none; }
+#uno .u-trow { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+#uno .u-field .u-trow input { width: 150px; }
+#uno .u-x { background: none; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.13)); border-radius: 8px; width: 28px; height: 28px; color: var(--text-2, #c3cdd7); padding: 0; font-size: 16px; line-height: 1; }
+#uno .u-x:hover { background: rgba(248, 113, 113, 0.2); color: #fff; }

@@ -1,0 +1,101 @@
+/* ============================================================================================================================
+   Split view: up to 6 chats on one screen, in tabs (Storm, 30 Nov 2026, typed in Squall: "I want the Squall split viewing to be used by
+   dragging a bot to where you wanna split view. Make it able to split view up to 6 on one screen and multiple split view tabs of 6 possible
+   for if you have alot of bots").
+   Drag a bot (or a pane's header) onto a chat: the pane's left, right, top or bottom edge splits it that way, the middle swaps the chat.
+   Every split view is a tree of panes (up to 6) with draggable bars between them; each pane has its own header and send box. All of it is
+   under body.wall-on; without it the page is exactly as before (one chat, or the older two-pane split). Docked strip: no wall. */
+#wall { display: none; }
+body.wall-on:not(.strip) #wall { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; padding: 0 10px 10px; gap: 8px; }
+body.wall-on:not(.strip) #panes,
+body.wall-on:not(.strip) #composer,
+body.wall-on:not(.strip) #jump { display: none !important; }
+
+/* tabs: one per split view */
+#wall-tabs { display: flex; align-items: center; gap: 6px; padding: 8px 2px 0; overflow-x: auto; flex: none; scrollbar-width: none; }
+#wall-tabs::-webkit-scrollbar { display: none; }
+.wtab { display: inline-flex; align-items: center; gap: 8px; flex: none; height: 32px; padding: 0 6px 0 10px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: var(--text-2, #b7c0cc); font: 600 12.5px/1 var(--display, system-ui); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.wtab:hover { background: rgba(255, 255, 255, 0.075); }
+.wtab.on { background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(61, 155, 233, 0.14)); border-color: rgba(167, 139, 250, 0.55); color: var(--text, #e8ecf2); }
+.wt-faces { display: inline-flex; align-items: center; padding-left: 5px; }
+.wt-faces i { width: 17px; height: 17px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.6px #0d1017; font: 700 9px/17px var(--font, system-ui); font-style: normal; text-align: center; color: rgba(0, 0, 0, 0.7); }
+.wt-n { opacity: 0.6; font-weight: 500; }
+.wt-x { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; font-size: 14px; color: var(--muted, #8b95a3); }
+.wt-x:hover { background: rgba(255, 255, 255, 0.12); color: var(--text, #fff); }
+.wtab-add { flex: none; width: 32px; height: 32px; border-radius: 11px; border: 1px dashed rgba(255, 255, 255, 0.2); background: transparent; color: var(--muted, #8b95a3); font-size: 18px; line-height: 1; cursor: pointer; }
+.wtab-add:hover { color: var(--text, #fff); border-color: rgba(167, 139, 250, 0.6); background: rgba(167, 139, 250, 0.1); }
+.wtab.drop { border-color: var(--purple, #a78bfa); background: rgba(167, 139, 250, 0.3); }
+
+/* the panes: nested splits with bars between them */
+#wall-grid { flex: 1 1 0; min-height: 0; display: flex; }
+.wsplit { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; }
+.wsplit.row { flex-direction: row; }
+.wsplit.col { flex-direction: column; }
+.wbar { flex: 0 0 9px; position: relative; z-index: 2; }
+.wbar.row { cursor: col-resize; }
+.wbar.col { cursor: row-resize; }
+.wbar::before { content: ""; position: absolute; border-radius: 3px; background: color-mix(in srgb, var(--chat-c, #a78bfa) 60%, rgba(255, 255, 255, 0.15)); opacity: 0; transition: opacity 0.15s ease; }
+.wbar.row::before { left: 3px; right: 3px; top: 18%; bottom: 18%; }
+.wbar.col::before { top: 3px; bottom: 3px; left: 18%; right: 18%; }
+.wbar:hover::before, .wbar.drag::before { opacity: 0.85; }
+.wtile {
+  flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(180deg, rgba(14, 16, 24, 0.7), rgba(7, 9, 13, 0.78));
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.wtile.focused { border-color: color-mix(in srgb, var(--c) 58%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 26%, transparent), 0 10px 26px rgba(0, 0, 0, 0.38), 0 0 26px color-mix(in srgb, var(--c) 10%, transparent); }
+.wt-head { flex: none; display: flex; align-items: center; gap: 9px; padding: 8px 8px 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); cursor: grab; user-select: none; min-width: 0; }
+.wt-head:active { cursor: grabbing; }
+.wt-head .avatar { width: 26px; height: 26px; font-size: 11px; flex: none; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent); }
+.wt-head .gicon { width: 26px; height: 26px; }
+.wt-head .gicon .dots i { width: 7px; height: 7px; }
+.wt-title { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.wt-title b { font: 650 13px/1.15 var(--display, system-ui); color: var(--text, #e8ecf2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-title span { font-size: 11px; color: var(--muted, #8b95a3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wtile.working .wt-title span { color: color-mix(in srgb, var(--c) 62%, #fff); }
+.wt-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5b6774; box-shadow: 0 0 0 2px rgba(8, 10, 14, 0.9); }
+.wtile.working .wt-dot { background: #4ade80; }
+.wt-body { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior-y: contain; }
+.wt-body::before { content: none; }
+/* 12-02: a pane of a long chat (200 entries, 47,000 px tall) took 115 ms to lay out, and every pane is laid out again when a split view changes: the older entries are laid out only while they are near the screen */
+.wt-body > :not(:nth-last-child(-n+10)) { content-visibility: auto; contain-intrinsic-size: auto 110px; }
+/* the pictures and files pasted or dropped into a pane (12-02, Storm: "I can't paste images inn split view"): the main box's thumbnails (.att), in a strip above the pane's own box */
+.attach.wt-att { flex: none; width: auto; max-width: none; margin: 0; padding: 8px 10px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); border-radius: 0; background: transparent; }
+.attach.wt-att.hidden { display: none; }
+.attach.wt-att:not(.hidden) + .wt-comp { border-top: 0; padding-top: 6px; }
+.wt-comp { flex: none; display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.wt-comp textarea { flex: 1; min-width: 0; resize: none; max-height: 120px; min-height: 36px; padding: 8px 11px; border-radius: 12px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.12)); background: rgba(0, 0, 0, 0.3); color: inherit; font: inherit; font-size: 13px; line-height: 1.4; outline: none; }
+.wt-comp textarea:focus { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.wt-comp button { flex: none; width: 36px; height: 36px; border-radius: 12px; border: 0; background: var(--grad, linear-gradient(135deg, #a78bfa, #3d9be9)); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.wt-comp button:disabled { opacity: 0.4; }
+.wtile .msg { max-width: min(100%, 860px); }   /* the main chat's own limit (app.css .msg): a wide pane no longer stretches a message across 1300 px */
+.wtile .bubble { max-width: calc(100% - 44px); }
+/* a few message looks that the main chat gets by its id */
+.wt-body .day-sep { position: relative; display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; color: var(--muted, #8b95a3); font-size: 11px; }
+.wt-body .day-sep::before, .wt-body .day-sep::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1); }
+.wt-body .new-line { --nl: #f87171; display: flex; align-items: center; gap: 10px; margin: 12px 0 6px; color: var(--nl); font-size: 11px; }
+.wt-body .new-line::before, .wt-body .new-line::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--nl) 45%, transparent); }
+.wt-empty { margin: auto; color: var(--muted, #8b95a3); text-align: center; padding: 24px; }
+/* an empty tab */
+#wall-empty { flex: 1 1 0; display: grid; place-items: center; text-align: center; color: var(--muted, #8b95a3); border: 2px dashed rgba(255, 255, 255, 0.12); border-radius: 18px; margin-top: 4px; }
+#wall-empty b { display: block; color: var(--text, #e8ecf2); font: 650 16px/1.3 var(--display, system-ui); margin-bottom: 6px; }
+
+/* the drop preview while a bot is dragged over the chat area */
+#wall-drop { position: fixed; z-index: 70; display: none; pointer-events: none; border-radius: 14px; border: 2px solid var(--c, #a78bfa); background: color-mix(in srgb, var(--c, #a78bfa) 20%, transparent); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 10px 40px color-mix(in srgb, var(--c, #a78bfa) 30%, transparent); transition: left 0.1s ease, top 0.1s ease, width 0.1s ease, height 0.1s ease; }
+#wall-drop.on { display: block; }
+#wall-drop span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; border-radius: 999px; background: rgba(8, 10, 14, 0.82); color: #fff; font: 650 12.5px/1 var(--display, system-ui); white-space: nowrap; }
+body.dragging-chat .member[draggable="true"] { cursor: grabbing; }
+#agents .member[draggable="true"] { -webkit-user-drag: element; }
+#agents .member.in-split::after { content: ""; position: absolute; left: 3px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+@media (prefers-reduced-motion: reduce) { #wall-drop { transition: none; } }
+
+/* small panes: the close button, and the empty-chat welcome at a size that fits */
+.wt-head .wt-x { flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--muted, #8b95a3); font-size: 17px; line-height: 1; border-radius: 8px; cursor: pointer; }
+.wt-head .wt-x:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+#center .wt-body .empty[data-k^="empty"] { max-width: 100%; padding: 6px 4px; }
+#center .wt-body .empty[data-k^="empty"] > .avatar.huge { width: 52px; height: 52px; font-size: 21px; margin: 0 auto 10px; animation: none; }
+#center .wt-body .empty[data-k^="empty"] > .avatar.huge::after, #center .wt-body .empty[data-k^="empty"] > .big::before { display: none; }
+#center .wt-body .empty[data-k^="empty"] > .big { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 14px; animation: none; }
+#center .wt-body .empty h2 { font-size: 14px; margin: 0 0 4px; }
+#center .wt-body .empty div { font-size: 11.5px; line-height: 1.4; }
+#center .wt-body .empty .ideas { display: none; }

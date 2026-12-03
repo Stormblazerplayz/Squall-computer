@@ -1,0 +1,15 @@
+*.exe
+*.dll
+*.log
+*.bak*
+/backups/
+/workspace/
+/wip/
+/build/
+/obj/
+/out/
+_out/
+_profile/
+__pycache__/
+/team.json
+state.json

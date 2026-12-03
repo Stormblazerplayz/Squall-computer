@@ -1,0 +1,139 @@
+/* ============================================================================================================================
+   The dashboard (Storm, 12-02: "I also need a dashboard built into Squall that helps me manage the work"). One screen in the chat area, opened by the
+   grid button at the top of the sidebar: what needs HIM first, who is working on what, the To do board, what happened since he last looked, who is
+   listening, and the big team switch. All of it is under body.dash-on; without it the page is exactly as before. Docked strip: no dashboard. */
+#dash { display: none; }
+body.dash-on:not(.strip) #dash { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; padding: 14px 18px 16px; gap: 12px; }
+body.dash-on:not(.strip) #panes, body.dash-on:not(.strip) #wall, body.dash-on:not(.strip) #composer, body.dash-on:not(.strip) #jump,
+body.dash-on:not(.strip) #chat-head, body.dash-on:not(.strip) #now-doing, body.dash-on:not(.strip) #banner, body.dash-on:not(.strip) #find { display: none !important; }
+
+#dash { container-type: inline-size; container-name: dash; }
+#dash .dash-top { display: flex; align-items: center; gap: 10px 16px; flex: none; flex-wrap: wrap; }
+#dash .dash-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+#dash .dash-title b { font: 700 21px/1 var(--display, system-ui); letter-spacing: 0.01em; color: var(--text, #e8ecf2); }
+#dash .dash-title span { font-size: 12px; color: var(--faint, #6b7684); }
+#dash .dash-team { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 5px; border-radius: 15px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.14)); background: var(--panel, rgba(255, 255, 255, 0.05)); }
+#dash .dash-switch { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 16px 0 12px; border-radius: 11px; border: 0; cursor: pointer; font: 700 13px/1 var(--font, system-ui); color: #04130c; background: linear-gradient(135deg, #4ade80, #22d3ee); box-shadow: 0 0 18px rgba(74, 222, 128, 0.35); }
+#dash .dash-switch::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #04130c; opacity: 0.8; }
+#dash .dash-team.off .dash-switch { color: #1c1204; background: linear-gradient(135deg, #fbbf24, #fb923c); box-shadow: 0 0 18px rgba(251, 191, 36, 0.3); }
+#dash .dash-cap { font-size: 12.5px; color: var(--text-2, #b7c0cc); padding: 0 2px; white-space: nowrap; }
+#dash .dash-x { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.14)); background: var(--panel, rgba(255, 255, 255, 0.05)); color: var(--muted, #8b95a3); font-size: 19px; line-height: 1; cursor: pointer; }
+#dash .dash-x:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+/* the plan is throttled: the teammates wait (amber), or Storm let them work anyway until the week resets (green) */
+#dash .dash-hold { display: flex; align-items: center; gap: 8px 14px; flex: none; flex-wrap: wrap; padding: 9px 12px; border-radius: 13px; border: 1px solid rgba(251, 191, 36, 0.38); background: rgba(251, 191, 36, 0.09); color: var(--text-2, #cfd6df); font-size: 13px; line-height: 1.45; }
+#dash .dash-hold > span { flex: 1 1 260px; min-width: 0; }
+#dash .dash-hold b { color: #fbbf24; }
+#dash .dash-hold small { display: block; margin-top: 2px; color: var(--faint, #8995a4); font-size: 11.5px; }
+#dash .dash-hold.on { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.07); }
+#dash .dash-hold.on b { color: #4ade80; }
+
+#dash .dash-body { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 4px 4px 0; }
+#dash .dsec { flex: none; background: var(--panel, rgba(255, 255, 255, 0.05)); border: 1px solid var(--line, rgba(255, 255, 255, 0.09)); border-radius: 16px; padding: 12px 14px 14px; min-width: 0; }
+#dash .dsec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+#dash .dsec-h b { font: 700 11px/1 var(--font, system-ui); letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-2, #b7c0cc); }
+#dash .dsec-h span { font-size: 12px; color: var(--faint, #6b7684); }
+#dash .dsec-h.sub { margin-top: 12px; }
+#dash .dsec-empty, #dash .dcol-empty { color: var(--faint, #6b7684); font-size: 13px; padding: 4px 2px 2px; }
+#dash .dsec-more, #dash .dcol-more { color: var(--muted, #8b95a3); font-size: 12px; padding: 4px 2px 0; }
+#dash .drow2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; flex: none; }
+#dash .drow2.foot { grid-template-columns: 1fr 1fr; }
+
+/* needs you */
+#dash .dneeds { border-color: rgba(245, 158, 11, 0.38); background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), var(--panel, rgba(255, 255, 255, 0.05)) 70%); }
+#dash .dneeds .dsec-h b { color: #fbbf24; }
+#dash .dneed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; margin-top: 8px; border-radius: 13px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(245, 158, 11, 0.3); }
+#dash .dneed.red { border-color: rgba(239, 68, 68, 0.5); }
+#dash .dn-text { font: 650 14px/1.35 var(--display, system-ui); color: var(--text, #e8ecf2); overflow-wrap: anywhere; }
+#dash .dn-why { margin-top: 3px; font-size: 12.5px; color: #fcd9a0; }
+#dash .dn-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 520px; }
+#dash .dn-in { width: 190px; height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.14)); background: rgba(0, 0, 0, 0.3); color: var(--text, #e8ecf2); font: 13px var(--font, system-ui); outline: none; }
+#dash .dn-in:focus { border-color: rgba(251, 191, 36, 0.7); }
+
+/* buttons */
+#dash .dc-btn { height: 28px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.14)); background: rgba(255, 255, 255, 0.06); color: var(--text-2, #b7c0cc); font: 650 12px/1 var(--font, system-ui); cursor: pointer; }
+#dash .dc-btn:hover { background: rgba(255, 255, 255, 0.13); color: #fff; }
+#dash .dc-btn.yes { background: rgba(74, 222, 128, 0.16); border-color: rgba(74, 222, 128, 0.45); color: #86efac; }
+#dash .dc-btn.no { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+#dash .dc-btn.x { padding: 0 9px; font-size: 15px; }
+
+/* working now */
+#dash .dwork { display: grid; grid-template-columns: 10px 112px 96px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.09)); }
+#dash .dwork:first-of-type { border-top: 0; }
+#dash .dw-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #8b95a3); align-self: center; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4); }
+#dash .dw-name { font: 700 13.5px/1.2 var(--display, system-ui); color: var(--text, #e8ecf2); }
+#dash .dw-name i { font: 600 10px/1 var(--font, system-ui); font-style: normal; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.08em; margin-left: 4px; }
+#dash .dw-state { font: 650 11.5px/1 var(--font, system-ui); color: var(--muted, #8b95a3); text-transform: lowercase; }
+#dash .dwork.working .dw-state { color: #4ade80; }
+#dash .dwork.not-listening .dw-state { color: #f87171; }
+#dash .dwork.on-another-pc .dw-state { color: var(--faint, #8995a4); }
+#dash .dw-what em.dw-hold { color: #fbbf24; }
+#dash .dw-what em.dw-note { color: var(--faint, #6b7684); }
+#dash .dwork.working .dw-dot { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+#dash .dw-what { font-size: 13px; color: var(--text-2, #b7c0cc); overflow-wrap: anywhere; min-width: 0; }
+#dash .dw-what small { color: var(--faint, #6b7684); font-size: 11.5px; }
+#dash .dw-what em { display: block; font-style: normal; font-size: 11.5px; color: color-mix(in srgb, var(--c, #8b95a3) 60%, #fff); margin-top: 2px; }
+
+/* since you last looked */
+#dash .dev { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.09)); font-size: 13px; color: var(--text-2, #b7c0cc); }
+#dash .dev:first-of-type { border-top: 0; }
+#dash .dev-at { color: var(--faint, #6b7684); font-size: 12px; }
+#dash .dev-t b { color: var(--text, #e8ecf2); }
+#dash .dev-t small { display: block; color: var(--faint, #6b7684); font-size: 11.5px; margin-top: 1px; }
+#dash .dev.done .dev-t b { color: #86efac; }
+#dash .dev.needs .dev-t b { color: #fbbf24; }
+
+/* the board */
+#dash .dcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+#dash .dcol { min-width: 0; padding: 8px 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.05); }
+#dash .dcol-h { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px; }
+#dash .dcol-h b { font: 700 12.5px/1 var(--display, system-ui); color: var(--text, #e8ecf2); }
+#dash .dcol-h span { min-width: 22px; text-align: center; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); font-size: 11.5px; color: var(--text-2, #b7c0cc); }
+#dash .dcol.needs .dcol-h b { color: #fbbf24; }
+#dash .dcol.done .dcol-h b { color: #86efac; }
+#dash .dcard { margin-top: 8px; padding: 9px 10px 8px; border-radius: 12px; background: var(--panel-2, rgba(255, 255, 255, 0.08)); border: 1px solid var(--line, rgba(255, 255, 255, 0.09)); border-left: 3px solid rgba(255, 255, 255, 0.18); }
+#dash .dcard.doing { border-left-color: #4ade80; }
+#dash .dcard.needs { border-left-color: #fbbf24; }
+#dash .dcard.done { border-left-color: #22d3ee; opacity: 0.85; }
+#dash .dcard.amber { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.07); }
+#dash .dcard.red { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+#dash .dc-text { font: 600 13px/1.35 var(--font, system-ui); color: var(--text, #e8ecf2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#dash .dc-why { margin-top: 4px; font-size: 12px; color: #fcd9a0; }
+#dash .dc-rep { margin-top: 4px; font-size: 12px; color: var(--muted, #8b95a3); overflow-wrap: anywhere; }
+#dash .dc-meta { display: flex; gap: 8px; align-items: center; margin-top: 7px; font-size: 11.5px; color: var(--muted, #8b95a3); }
+#dash .dc-owner { padding: 1px 9px; border-radius: 99px; font-weight: 650; background: color-mix(in srgb, var(--c, #8b95a3) 22%, transparent); color: color-mix(in srgb, var(--c, #8b95a3) 55%, #fff); border: 1px solid color-mix(in srgb, var(--c, #8b95a3) 42%, transparent); }
+#dash .dc-owner.none { --c: #8b95a3; font-weight: 500; }
+#dash .dc-age { margin-left: auto; }
+#dash .dc-age.amber { color: #fbbf24; }
+#dash .dc-age.red { color: #f87171; font-weight: 700; }
+#dash .dc-acts { display: flex; gap: 6px; align-items: center; margin-top: 8px; opacity: 0.55; transition: opacity 0.15s ease; }
+#dash .dcard:hover .dc-acts, #dash .dcard:focus-within .dc-acts { opacity: 1; }
+#dash .dc-assign { flex: 1 1 0; min-width: 0; height: 28px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.14)); background: rgba(0, 0, 0, 0.28); color: var(--text-2, #b7c0cc); font: 12px var(--font, system-ui); outline: none; }
+
+/* messages and usage */
+#dash .dstat { font-size: 13px; line-height: 1.7; color: var(--text-2, #b7c0cc); }
+#dash .dstat b { color: var(--text, #e8ecf2); }
+
+/* the chat area is narrow when the window is small (the sidebars keep their width): the layout follows the AREA, not the window */
+@container dash (max-width: 1180px) {
+  #dash .dcols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dash .drow2, #dash .drow2.foot { grid-template-columns: 1fr; }
+  #dash .dneed { grid-template-columns: 1fr; }
+  #dash .dn-acts { justify-content: flex-start; max-width: none; }
+}
+@container dash (max-width: 760px) {
+  #dash .dcols { grid-template-columns: 1fr; }
+  #dash .dash-top { position: relative; padding-right: 44px; }
+  #dash .dash-x { position: absolute; top: 0; right: 0; }
+  #dash .dash-team { margin-left: 0; flex-wrap: nowrap; gap: 8px; max-width: 100%; box-sizing: border-box; }   /* (12-02: the "+" used to drop under the "−" at 410 px wide: the words wrap, the buttons stay in one row) */
+  #dash .dash-switch, #dash .dash-team .dc-btn { flex: none; }
+  #dash .dash-cap { white-space: normal; min-width: 0; line-height: 1.25; }
+  #dash .dwork { grid-template-columns: 10px minmax(0, 1fr); row-gap: 2px; }
+  #dash .dwork .dw-name { grid-column: 2; }
+  #dash .dwork .dw-state { grid-column: 2; }
+  #dash .dwork .dw-what { grid-column: 2; }
+  #dash .dn-in { width: 100%; flex: 1 1 100%; }
+}
+/* the To do pane in the right column (12-02): who an item is for, and how long it has been quiet */
+.todo-own { display: block; margin-top: 2px; font-size: 11px; color: var(--faint, #6b7684); }
+.todo-quiet.amber { color: #fbbf24; }
+.todo-quiet.red { color: #f87171; }

@@ -1,0 +1,247 @@
+/* ============================================================================================================================
+   The new left sidebar (Storm, 30 Nov 2026: "Overhaul the left sidebar").
+   It is the same markup as before plus one line under each name (.msub: what that teammate is doing right now), and every rule is under
+   body.sb-new:not(.strip): the docked strip and rail layouts keep their own CSS, and "Classic" (Settings > Look) is exactly the old
+   sidebar (round icons in a grid), because without body.sb-new none of this applies.
+   Violet liquid glass: rows with a soft highlight; the open chat glows in its teammate's colour; the chief wears its crown. */
+.msub { display: none; }
+
+body.sb-new:not(.strip) #team { background: linear-gradient(180deg, rgba(167, 139, 250, 0.075), rgba(255, 255, 255, 0.02) 34%, rgba(61, 155, 233, 0.045)); }
+
+/* ---- header: the name on one line, the three buttons as a glass strip under it ---- */
+body.sb-new:not(.strip) .brand { flex-wrap: wrap; gap: 10px 10px; padding: 14px 12px 8px 14px; }
+body.sb-new:not(.strip) .brand .logo { width: 34px; height: 34px; border-radius: 11px; }
+body.sb-new:not(.strip) .brand > div:nth-child(2) { flex: 1 1 calc(100% - 54px); min-width: 0; }
+body.sb-new:not(.strip) .brand-name { font-size: 17px; }
+body.sb-new:not(.strip) .brand-sub { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.sb-new:not(.strip) .brand .icon-btn { flex: 1 1 0; width: auto; min-width: 0; height: 30px; margin: 0; border-radius: 10px; border-color: rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.045); }
+body.sb-new:not(.strip) .brand .icon-btn:hover { background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.4); }
+
+/* ---- the list: one row per teammate ---- */
+body.sb-new:not(.strip) #agents .pinned { display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; margin: 0; padding: 2px 8px 6px; border: 0; }
+body.sb-new:not(.strip) #agents .pinned.multi { display: flex; }
+body.sb-new:not(.strip) #agents .crew { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 2px 8px 6px; align-content: start; }
+body.sb-new:not(.strip) #agents .crew:empty { display: none; }
+body.sb-new:not(.strip) #agents #agents-x, body.sb-new:not(.strip) #agents .scroller { padding-bottom: 8px; }
+
+/* section labels (no extra markup: drawn on the containers) */
+body.sb-new:not(.strip) #agents .pinned::before,
+body.sb-new:not(.strip) #agents .crew:not(.groups)::before,
+body.sb-new:not(.strip) #agents .divider::before {
+  position: static; transform: none; width: auto; height: auto; background: none; display: block; pointer-events: none;
+  font: 650 10.5px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); padding: 8px 8px 5px; grid-column: 1 / -1;
+}
+body.sb-new:not(.strip) #agents .pinned::before { content: "Chief"; }
+body.sb-new:not(.strip) #agents .pinned.multi::before { content: "Chiefs"; }
+body.sb-new:not(.strip) #agents .crew:not(.groups)::before { content: "Team"; }
+body.sb-new:not(.strip) #agents .divider { height: auto; background: none; margin: 4px 0 0; }
+body.sb-new:not(.strip) #agents .divider::before { content: "Chats"; }
+
+body.sb-new:not(.strip) #agents .member {
+  display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 11px; row-gap: 1px; align-items: center; align-content: center;
+  min-height: 54px; padding: 6px 9px; border-radius: 14px; border: 1px solid transparent; gap: 0 11px; text-align: left;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+body.sb-new:not(.strip) #agents .member .av-wrap { grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; }
+body.sb-new:not(.strip) #agents .member .avatar { width: 42px; height: 42px; font-size: 17px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35); transform: none; }
+body.sb-new:not(.strip) #agents .member .mname { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; max-width: none; font-size: 13.5px; line-height: 1.25; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.sb-new:not(.strip) #agents .member .msub { display: block; grid-column: 2; grid-row: 2; align-self: start; min-width: 0; font-size: 11.5px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.sb-new:not(.strip) #agents .member:hover { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.08); }
+body.sb-new:not(.strip) #agents .member:hover .avatar { transform: none; }
+body.sb-new:not(.strip) #agents .member:active { background: rgba(255, 255, 255, 0.075); }
+body.sb-new:not(.strip) #agents .member:active .avatar { transform: scale(0.97); }
+
+/* the open chat: violet glass with a glow in the teammate's own colour */
+body.sb-new:not(.strip) #agents .member.on {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 24%, transparent), rgba(167, 139, 250, 0.12) 60%, rgba(61, 155, 233, 0.1));
+  border-color: color-mix(in srgb, var(--c) 42%, transparent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 22px color-mix(in srgb, var(--c) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+body.sb-new:not(.strip) #agents .member.on::before { content: ""; position: absolute; left: 2px; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+body.sb-new:not(.strip) #agents .member.on .avatar { box-shadow: 0 0 0 2px var(--c), 0 6px 16px rgba(0, 0, 0, 0.4); }
+body.sb-new:not(.strip) #agents .member.working .msub { color: color-mix(in srgb, var(--c) 62%, #fff); }
+body.sb-new:not(.strip) #agents .member.error .msub { color: var(--red); }
+body.sb-new:not(.strip) #agents .member.sleeping .mname { opacity: 0.78; }
+body.sb-new:not(.strip) #agents .member.sleeping .msub { opacity: 0.8; }
+body.sb-new:not(.strip) #agents .member.group .msub { white-space: normal; }   /* 30 Nov, Storm: "STOP MAKING STUFF CUTOFF": "Everyone · Chief leads" under the Team chat wraps instead of ending in "…" */
+
+/* the chief: a little bigger, gold ring, its crown on the corner of the icon */
+body.sb-new:not(.strip) #agents .member.chief { padding: 8px 9px; min-height: 60px; grid-template-columns: 46px minmax(0, 1fr); }
+body.sb-new:not(.strip) #agents .member.chief .av-wrap { width: 46px; height: 46px; }
+body.sb-new:not(.strip) #agents .member.chief .avatar { width: 46px; height: 46px; font-size: 19px; box-shadow: 0 0 0 2px rgba(246, 216, 96, 0.55), 0 6px 16px rgba(246, 216, 96, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+body.sb-new:not(.strip) #agents .member.chief.on .avatar { box-shadow: 0 0 0 2px var(--c), 0 0 0 4px rgba(246, 216, 96, 0.4), 0 6px 16px rgba(0, 0, 0, 0.4); }
+body.sb-new:not(.strip) #agents .member.chief .crown { left: 20px; right: auto; top: -6px; width: 26px; height: 20px; transform: rotate(-9deg); }
+body.sb-new:not(.strip) #agents .member.chief .chief-fx { inset: -4px; }
+body.sb-new:not(.strip) #agents .member.chief .chief-fx i { --orbit: 27px; }
+body.sb-new:not(.strip) #agents .member.chief .mname { font-size: 14.5px; font-weight: 650; color: #f6e29a; }
+body.sb-new:not(.strip) #agents .member.chief .ldot { right: -1px; bottom: -1px; width: 14px; height: 14px; }
+body.sb-new:not(.strip) #agents .member .ldot { right: -2px; bottom: -2px; width: 13px; height: 13px; }
+body.sb-new:not(.strip) #agents .member .fsbadge { left: 50%; right: auto; transform: translateX(-50%); bottom: -7px; font-size: 8.5px; padding: 1px 5px; }
+body.sb-new:not(.strip) #agents .pinned::after { display: none; }
+
+/* chats: the Team chat and the groups are rows too; the three "add" tiles sit side by side at the end */
+body.sb-new:not(.strip) #agents .crew.groups { grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); padding-bottom: 12px; }   /* 30 Nov, Storm: "STOP MAKING STUFF CUTOFF": three fixed columns left 39 px for "New group" (52 px of text); the tiles now wrap to a second row instead */
+body.sb-new:not(.strip) #agents .crew.groups .member.group { grid-column: 1 / -1; }
+body.sb-new:not(.strip) #agents .crew.groups .member.group .avatar { width: 42px; height: 42px; font-size: 18px; }
+body.sb-new:not(.strip) #agents .crew.groups .member.group.on .avatar { box-shadow: 0 0 0 2px var(--purple), 0 6px 16px rgba(0, 0, 0, 0.4); }
+body.sb-new:not(.strip) #agents .member.add {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 0; padding: 9px 2px 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.14); border-radius: 12px; background: rgba(255, 255, 255, 0.02); grid-column: auto;
+}
+body.sb-new:not(.strip) #agents .member.add:hover { background: rgba(167, 139, 250, 0.12); border-color: rgba(167, 139, 250, 0.5); }
+body.sb-new:not(.strip) #agents .member.add .av-wrap { width: auto; height: auto; }
+body.sb-new:not(.strip) #agents .member.add .avatar.gicon.add { width: 28px; height: 28px; font-size: 20px; border-width: 1.5px; box-shadow: none; }
+body.sb-new:not(.strip) #agents .member.add .avatar.gicon.add svg { width: 16px; height: 16px; }
+body.sb-new:not(.strip) #agents .member.add .mname { font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--muted); text-align: center; max-width: 100%; align-self: auto; text-overflow: clip; white-space: normal; overflow: visible; line-height: 1.15; overflow-wrap: anywhere; }
+body.sb-new:not(.strip) #agents .member.add:hover .mname { color: var(--text); }
+
+/* ============================================================================================================================
+   The chat header: the open chat's icon in the top middle, which opens into a pill with the orbs from Storm's iOS Siri video.
+   Storm, 30 Nov 2026: "Make it show this same thing in the top middle of the chat", "Make it more of a siri ai animation", "Make it like the
+   orbs in this video" (the whole video looked at in 3 fps), then: "Minus the siri looking blob and polish it a bit more and its good", "Also
+   make it just the icon and expand like that for tools and stuff". So: just the sidebar's card icon (crown, avatar, status dot) until its
+   teammate works with tools or needs him; then it opens like the Dynamic Island into a pill with the name and what it is doing ("Searching
+   files", "Looking into it"), and the icon itself turns into the orb ("No dude the icon itself does the orb thing"): the avatar breaks into a
+   ring of seven white glowing dots (the video: the dots turn, the bright ones travel round the ring and every few seconds the ring pulls in
+   and spreads out again), with a colour edge flowing round the pill. When the work stops the dots gather back into the avatar and the pill
+   closes a couple of seconds later; the mouse over it opens it too. Waiting for Storm: the pill opens, amber, and the icon stays the avatar. The card is the sidebar's own card (the rules above, repeated for the header).
+   Everything is under body.sb-new:not(.strip): Settings > Look > Sidebar > Classic brings the old header back. */
+.head-card, .orb-ring, .orb-edge { display: none; }
+/* ---- the sidebar card rules above, repeated for the card in the chat header ---- */
+body.sb-new:not(.strip) #chat-head .head-card .member {
+  display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 11px; row-gap: 1px; align-items: center; align-content: center;
+  min-height: 54px; padding: 6px 9px; border-radius: 14px; border: 1px solid transparent; gap: 0 11px; text-align: left;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+body.sb-new:not(.strip) #chat-head .head-card .member .av-wrap { grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; }
+body.sb-new:not(.strip) #chat-head .head-card .member .avatar { width: 42px; height: 42px; font-size: 17px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35); transform: none; }
+body.sb-new:not(.strip) #chat-head .head-card .member .mname { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; max-width: none; font-size: 13.5px; line-height: 1.25; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.sb-new:not(.strip) #chat-head .head-card .member .msub { display: block; grid-column: 2; grid-row: 2; align-self: start; min-width: 0; font-size: 11.5px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.sb-new:not(.strip) #chat-head .head-card .member:hover { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.08); }
+body.sb-new:not(.strip) #chat-head .head-card .member:hover .avatar { transform: none; }
+body.sb-new:not(.strip) #chat-head .head-card .member:active { background: rgba(255, 255, 255, 0.075); }
+body.sb-new:not(.strip) #chat-head .head-card .member:active .avatar { transform: scale(0.97); }
+
+/* the open chat: violet glass with a glow in the teammate's own colour */
+body.sb-new:not(.strip) #chat-head .head-card .member.on {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 24%, transparent), rgba(167, 139, 250, 0.12) 60%, rgba(61, 155, 233, 0.1));
+  border-color: color-mix(in srgb, var(--c) 42%, transparent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 22px color-mix(in srgb, var(--c) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+body.sb-new:not(.strip) #chat-head .head-card .member.on::before { content: ""; position: absolute; left: 2px; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+body.sb-new:not(.strip) #chat-head .head-card .member.on .avatar { box-shadow: 0 0 0 2px var(--c), 0 6px 16px rgba(0, 0, 0, 0.4); }
+body.sb-new:not(.strip) #chat-head .head-card .member.working .msub { color: color-mix(in srgb, var(--c) 62%, #fff); }
+body.sb-new:not(.strip) #chat-head .head-card .member.error .msub { color: var(--red); }
+body.sb-new:not(.strip) #chat-head .head-card .member.sleeping .mname { opacity: 0.78; }
+body.sb-new:not(.strip) #chat-head .head-card .member.sleeping .msub { opacity: 0.8; }
+
+/* the chief: a little bigger, gold ring, its crown on the corner of the icon */
+body.sb-new:not(.strip) #chat-head .head-card .member.chief { padding: 8px 9px; min-height: 60px; grid-template-columns: 46px minmax(0, 1fr); }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .av-wrap { width: 46px; height: 46px; }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .avatar { width: 46px; height: 46px; font-size: 19px; box-shadow: 0 0 0 2px rgba(246, 216, 96, 0.55), 0 6px 16px rgba(246, 216, 96, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief.on .avatar { box-shadow: 0 0 0 2px var(--c), 0 0 0 4px rgba(246, 216, 96, 0.4), 0 6px 16px rgba(0, 0, 0, 0.4); }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .crown { left: 20px; right: auto; top: -6px; width: 26px; height: 20px; transform: rotate(-9deg); }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .chief-fx { inset: -4px; }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .chief-fx i { --orbit: 27px; }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .mname { font-size: 14.5px; font-weight: 650; color: #f6e29a; }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .ldot { right: -1px; bottom: -1px; width: 14px; height: 14px; }
+body.sb-new:not(.strip) #chat-head .head-card .member .ldot { right: -2px; bottom: -2px; width: 13px; height: 13px; }
+body.sb-new:not(.strip) #chat-head .head-card .member .fsbadge { left: 50%; right: auto; transform: translateX(-50%); bottom: -7px; font-size: 8.5px; padding: 1px 5px; }
+
+@property --orb-k { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --orb-g { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --orb-d { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --orb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --orb-e { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+body.sb-new:not(.strip) #chat-head { position: relative; z-index: 6; gap: 12px; padding: 12px 16px 10px; min-height: 84px; overflow: visible; }
+body.sb-new:not(.strip) #chat-head:has(.head-card) .head-icon,
+body.sb-new:not(.strip) #chat-head:has(.head-card) .head-title { display: none; }
+body.sb-new:not(.strip) #chat-head:has(.head-card) .head-text { flex: 1 1 0; min-width: 0; }
+body.sb-new:not(.strip) #chat-head[data-kind="dm"]:has(.head-card) .head-text { visibility: hidden; }
+body.sb-new:not(.strip) #chat-head:has(.head-card) .head-card { display: block; flex: 0 1 auto; min-width: 0; }
+body.sb-new:not(.strip) #chat-head:has(.head-card) .head-actions { flex: 1 1 0; justify-content: flex-end; }
+
+/* closed: just the icon */
+body.sb-new:not(.strip) #chat-head .head-card .member {
+  width: max-content; max-width: 100%; min-width: 0; cursor: default; padding: 8px 10px; column-gap: 0; border-radius: 20px; --orb-r0: 15px;
+  transition: padding 0.55s cubic-bezier(0.2, 0.9, 0.25, 1), column-gap 0.55s cubic-bezier(0.2, 0.9, 0.25, 1), border-radius 0.5s ease, background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+body.sb-new:not(.strip) #chat-head .head-card .member.chief { --orb-r0: 17px; padding: 8px 10px 8px 12px; }
+/* the open chat's card is a dark glass island here (the video's pill), so the white dots and the colour edge stand out; no side bar */
+body.sb-new:not(.strip) #chat-head .head-card .member.on {
+  background: linear-gradient(180deg, rgba(16, 18, 27, 0.92), rgba(6, 8, 13, 0.95));
+  border-color: color-mix(in srgb, var(--c) 36%, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 26px color-mix(in srgb, var(--c) 13%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+body.sb-new:not(.strip) #chat-head .head-card .member.on::before { display: none; }
+body.sb-new:not(.strip) #chat-head .head-card .member .mname,
+body.sb-new:not(.strip) #chat-head .head-card .member .msub {
+  max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; filter: blur(5px);
+  transition: max-width 0.6s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.4s ease, filter 0.5s ease;
+}
+body.sb-new:not(.strip) #chat-head .head-card .member .mname { font-size: 15px; }
+body.sb-new:not(.strip) #chat-head .head-card .member.chief .mname { font-size: 16px; }
+body.sb-new:not(.strip) #chat-head .head-card .member .msub { font-size: 12px; }
+/* open: the pill, with the name and what it is doing */
+body.sb-new:not(.strip) #chat-head .head-card .member.open,
+body.sb-new:not(.strip) #chat-head .head-card .member:hover { padding-right: 24px; column-gap: 11px; border-radius: 26px; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open .mname,
+body.sb-new:not(.strip) #chat-head .head-card .member:hover .mname { max-width: 240px; opacity: 1; filter: none; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open .msub,
+body.sb-new:not(.strip) #chat-head .head-card .member:hover .msub { max-width: 330px; opacity: 1; filter: none; transition-delay: 0.04s; }
+/* what it is doing changes: the new words come in out of a blur, like the island's */
+#chat-head .head-card .msub > span { display: block; overflow: hidden; text-overflow: ellipsis; animation: orbWords 0.5s ease both; }
+@keyframes orbWords { from { opacity: 0; filter: blur(5px); transform: translateY(2px); } to { opacity: 1; filter: none; transform: none; } }
+
+body.sb-new:not(.strip) #chat-head .head-card .av-wrap { isolation: isolate; }
+body.sb-new:not(.strip) #chat-head .head-card .av-wrap::before,
+body.sb-new:not(.strip) #chat-head .head-card .av-wrap::after,
+body.sb-new:not(.strip) #chat-head .head-card .chief-fx i { display: none !important; }   /* the 60 rotating icon looks stay in the sidebar; the orbs are the header's */
+
+/* ---- the icon itself is the orb: the avatar breaks into the ring of seven dots (video: "Searching", "Looking into it") ---- */
+body.sb-new:not(.strip) #chat-head .head-card .avatar { transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1), filter 0.5s ease; }
+body.sb-new:not(.strip) #chat-head .head-card .orb-ring {
+  display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 4; pointer-events: none;
+  --orb-e: 0; transition: --orb-e 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .orb-ring { --orb-e: 1; animation: orbSpin 14s linear infinite, orbBreath 5.2s ease-in-out infinite; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .avatar:not(.gicon) { opacity: 0; transform: scale(0.3); filter: blur(3px); }
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .avatar.gicon { opacity: 0; transform: scale(0.3); filter: blur(3px); }
+body.sb-new:not(.strip) #chat-head .head-card .chief-fx { transition: opacity 0.5s ease; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .chief-fx { opacity: 0; }
+/* a soft glow behind the ring, so the dots read as one orb */
+body.sb-new:not(.strip) #chat-head .head-card .orb-ring::before { content: ""; position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c, #aaccff) 34%, transparent), transparent 68%); opacity: calc(var(--orb-e) * 1); }
+.orb-ring i {
+  position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; opacity: calc(0.75 * var(--orb-e));
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c, #fff) 12%, #fff) 0 32%, color-mix(in srgb, var(--c, #fff) 55%, #fff) 52%, color-mix(in srgb, var(--c, #fff) 85%, transparent) 72%, transparent);
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--c, #fff) 55%, #fff), 0 0 13px 3px color-mix(in srgb, var(--c, #9cf) 62%, transparent);
+  transform: rotate(calc(var(--k) * 51.4286deg)) translateY(calc(var(--orb-r0, 15px) * var(--orb-k) * var(--orb-e) * -1)) scale(calc(var(--orb-d) * var(--orb-g) * var(--orb-e)));
+  animation: orbDot 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * -0.343s);
+}
+@keyframes orbDot { 0%, 100% { --orb-d: 0.7; opacity: 0.75; } 50% { --orb-d: 1.3; opacity: 1; } }
+@keyframes orbBreath { 0%, 58%, 100% { --orb-k: 1; --orb-g: 1; } 76% { --orb-k: 0.42; --orb-g: 1.55; } }
+@keyframes orbSpin { to { rotate: 360deg; } }
+
+/* ---- the colour edge that flows round the pill while it works ---- */
+body.sb-new:not(.strip) #chat-head .head-card .orb-edge {
+  display: block; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.6px; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; z-index: 3;
+  background: conic-gradient(from var(--orb-a), #3a8dff, #35d6ff, #ffffff, #ffb02e, #ff3b30, #b45cff, #3a8dff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 7px rgba(130, 140, 255, 0.5));
+}
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .orb-edge { opacity: 0.8; animation: orbEdge 3.6s linear infinite; }
+/* waiting for Storm: the pill opens in amber and the icon stays the avatar */
+body.sb-new:not(.strip) #chat-head .head-card .member.asks .orb-edge { opacity: 0.9; background: conic-gradient(from var(--orb-a), #f5b14a, #ffe0a0, #f5b14a, #c98416, #f5b14a); animation: orbEdge 2.6s linear infinite; }
+body.sb-new:not(.strip) #chat-head .head-card .member.asks .msub { color: #f5b14a; }
+@keyframes orbEdge { to { --orb-a: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring, .orb-ring i, .orb-edge, #chat-head .head-card .msub > span { animation: none !important; }
+  body.sb-new:not(.strip) #chat-head .head-card .member, body.sb-new:not(.strip) #chat-head .head-card .member .mname, body.sb-new:not(.strip) #chat-head .head-card .member .msub { transition: none; }
+}
+
+/* ---- the orb's dots are one small canvas (orbDots / orbPaint in app.js), 30 Nov, Storm: "The dots animation is so basic": it replaces the seven animated boxes ---- */
+.orb-ring .orb-cv { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; pointer-events: none; opacity: 0; transform: scale(0.5); transition: opacity 0.5s ease, transform 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.12); will-change: transform, opacity; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .orb-ring { animation: none; }
+body.sb-new:not(.strip) #chat-head .head-card .member.open:not(.asks) .orb-ring .orb-cv { opacity: 1; transform: none; }

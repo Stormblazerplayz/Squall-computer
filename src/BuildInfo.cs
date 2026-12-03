@@ -1,0 +1,1 @@
+namespace Squall { static class BuildInfo { public const string Stamp = "2026.12.02.2121"; } }
